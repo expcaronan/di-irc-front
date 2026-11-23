@@ -1,3 +1,4 @@
+import TaskDocumentConsolidatorDto from "../TaskDocumentConsolidatorDto";
 import { employeeUserBaseModel } from "./employeeUserBaseModel";
 import { taskDocumentAssignedDepartmentBaseModel } from "./taskDocumentAssignedDepartmentBaseModel";
 
@@ -16,5 +17,6 @@ export interface taskDocumentBaseModel {
   isActive: boolean;
   registrySectionId:number,
   officeId:number,
-  taskDocumentAssignedDepartment?: taskDocumentAssignedDepartmentBaseModel[] | null;
+  taskDocumentAssignedDepartment?: taskDocumentAssignedDepartmentBaseModel[] | null,
+  taskDocumentConsolidatorDto?:TaskDocumentConsolidatorDto
 }

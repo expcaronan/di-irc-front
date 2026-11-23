@@ -42,6 +42,15 @@ const taskDocumentApi = createApi({
         }),
         invalidatesTags: ["taskDocuments"],
     }),
+
+     createConsolidatorForApproval: builder.mutation({
+        query: (approvalData) => ({
+          url: `TaskDocumentConsolidator/create/approved`,
+          method: "POST",
+          body: approvalData,
+        }),
+        invalidatesTags: ["taskDocuments"],
+    }),
     
     updateTaskDocumentStatus: builder.mutation({
     query: ({deptId, taskDocumentStatusData}:{deptId:number,taskDocumentStatusData:any }) => ({
@@ -69,6 +78,21 @@ const taskDocumentApi = createApi({
        
     }),
         invalidatesTags:['taskDocuments'],
+    }),
+
+     updateTaskDocumentConsolidator: builder.mutation({
+       query: ({
+          id,
+          taskDocumentConsolidatorFileDto,
+        }: {
+          id: number;
+          taskDocumentConsolidatorFileDto: FormData;
+        }) => ({
+          url: `taskDocumentConsolidator/update/formdata/${id}`,
+          method: "PUT",
+          body: taskDocumentConsolidatorFileDto,
+        }),
+        invalidatesTags: ["taskDocuments"],
     }),
 
     getAllTaskDocumentsWithAssignedDepartmentCreatedBy:builder.query({
@@ -105,6 +129,23 @@ const taskDocumentApi = createApi({
                 ...(pageNumber && { pageNumber }),
                 ...(pageSize && { pageSize }),
                  ...(searchString && { searchString }),
+                ...(fromDate && { fromDate }),
+                ...(toDate && { toDate })
+              }
+            }),
+            providesTags:["taskDocuments"]
+    }),
+     getAllApprovedTaskDocuments:builder.query({
+            query: ({employeeId,departmentId,roleId,pStatusId,pageNumber, pageSize,searchString,fromDate,toDate})=> ({
+                url:'TaskDocument/approved/list',
+                params : {
+                ...(employeeId && {employeeId}),
+                ...(departmentId && {departmentId}),
+                ...(roleId && { roleId }),
+                ...(pStatusId && { pStatusId }),
+                ...(pageNumber && { pageNumber }),
+                ...(pageSize && { pageSize }),
+                ...(searchString && { searchString }),
                 ...(fromDate && { fromDate }),
                 ...(toDate && { toDate })
               }
@@ -150,6 +191,17 @@ const taskDocumentApi = createApi({
             }),
             providesTags:["taskDocuments"]
     }),
+     getConsolidatorForApproval:builder.query({
+       query: ({employeeId,departmentId})=> ({
+                url:'taskDocumentConsolidator/approval/list/',
+                  params: {
+                  employeeId:employeeId,
+                  departmentId:departmentId
+                
+              },
+            }),
+            providesTags:["taskDocuments"]
+    }),
 
 
   }),
@@ -160,12 +212,16 @@ export const {
 useCreateTaskDocumentMutation,
 useDeleteTaskDocumentMutation,
 useCreateTaskDocumentStatusMutation,
+useCreateConsolidatorForApprovalMutation,
 useUpdateTaskDocumentStatusMutation,
 useUpdateTaskDocumentStatusAssingedDeptMutation,
+useUpdateTaskDocumentConsolidatorMutation,
 useGetAllTaskDocumentsWithAssignedDepartmentCreatedByQuery,
 useGetAllApprovedTaskDocumentsWithAssignedDepartmentByIdQuery,
+useGetAllApprovedTaskDocumentsQuery,
 useGetAllTaskDocumentsWithAssignedDepartmentByIdQuery,
 useGetDeptRrsOfficeDropdownListQuery,
+useGetConsolidatorForApprovalQuery,
 useGetApprovalCountQuery,
 useCreateNotifiedUsersMutation,
 useGetNotificationListQuery,

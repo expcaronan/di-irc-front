@@ -30,6 +30,7 @@ import HomeApprovedDocuments from '../Pages/Task/HomeApprovedDocuments';
 import HomeContainerAI from '../Pages/HomeAi/HomeContainerAI';
 import HomeLeaveStatus from '../Pages/AttendancePages/HomeLeaveStatus';
 import HomeLeaveApprovals from '../Pages/AttendancePages/HomeLeaveApprovals';
+import HomeForConsolidation from '../Pages/Task/HomeForConsolidation';
 
 
 function App() {
@@ -167,8 +168,9 @@ function App() {
         {/* <div className="page-content-body"> */}
         <Routes>
           <Route path="/employee/list" element={<HomeEmployeeUser/>} />  
-          <Route path="/task/document/list" element={<HomeCreateTask employeeId={employeeId} empToken={storedJsonString ?? ""} deptId={deptId} designationName={designationName}/>} /> 
+          <Route path="/task/document/list" element={userDetails && <HomeCreateTask userDetails={userDetails} employeeId={employeeId} empToken={storedJsonString ?? ""} deptId={deptId} designationName={designationName}/>} /> 
           <Route path="/task/document/approved/list" element={userDetails ? <HomeApprovedDocuments userDetails={userDetails} empToken={storedJsonString ?? ""}/> : null} /> 
+          <Route path="/task/document/cosolidation/list" element={userDetails ? <HomeForConsolidation userDetails={userDetails} empToken={storedJsonString ?? ""}/> : null} /> 
           <Route path="/task/create/form" element={<UserEmpQuery employeeId={employeeId} deptId={deptId}/>} />
           <Route path="/task/create/assignedDepartment" element={<TaskFormAddDepartmentQuery/>} />   
           <Route path="/task/edit/taskDocument" element={<TaskFormEditDocumentQuery/>} />          

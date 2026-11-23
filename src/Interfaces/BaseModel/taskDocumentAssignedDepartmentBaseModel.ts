@@ -7,7 +7,9 @@ import { taskSupervisorCommentBaseModel } from "./taskSupervisorCommentBaseModel
 
 export interface taskDocumentAssignedDepartmentBaseModel {
   id: number;
-  assignedToDepartmentId: number;
+  assignedToDepartmentId:number;
+  consolidatorEmployeeId:number,
+  consolidatorDepartmentId:number,
   department?: departmentModel | null;
   taskDocumentId: number;
   taskDocument:taskDocumentBaseModel;

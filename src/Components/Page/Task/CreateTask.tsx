@@ -5,13 +5,15 @@ import { taskDocumentBaseModel } from '../../../Interfaces/BaseModel/taskDocumen
 import MainLoader from '../../Common/MainLoader';
 import { useGetAllTaskDocumentsWithAssignedDepartmentCreatedByQuery } from '../../../Api/taskDocumentApi';
 import signalRService from '../../../Helpers/SignalR/SignalRService';
+import EmployeeUserModel from '../../../Interfaces/EmployeeUserModel';
 interface props{
+  userDetails:EmployeeUserModel
   employeeId:number
   empToken:string
   deptId:number
   designationName:string
 }
-function CreateTask({employeeId,empToken,deptId,designationName}:props) {
+function CreateTask({userDetails,employeeId,empToken,deptId,designationName}:props) {
   const {data,isLoading, refetch} = useGetAllTaskDocumentsWithAssignedDepartmentCreatedByQuery(deptId);
   const [taskDocumentList, setTaskDocumentList] = useState<taskDocumentBaseModel[]>([]);
 
@@ -33,10 +35,7 @@ useEffect(() => {
     }
   };
   signalRService.onReceiveMessage(handleMessage);
-  return () => {
-    //signalRService.stopConnection();
-  };
-  //console.log("signalk"+taskDocumentList);
+  
 }, [refetch]);
 
 
@@ -49,6 +48,7 @@ if (isLoading) {
   return (
     <div >
        <CreateTaskTable
+        userDetails={userDetails}
         taskDocumentList={taskDocumentList}
         employeeId={employeeId}
         empToken={empToken}

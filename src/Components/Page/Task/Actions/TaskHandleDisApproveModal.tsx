@@ -146,7 +146,7 @@ const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) =>{
                   />
                 </div>
                 </div>
-                <h4 className="text-danger">You want to disapprove this task?
+                <h4 className="text-danger">You want to dis-approve this task?
                 </h4>
                 </div>
                  <div className="modal-footer">

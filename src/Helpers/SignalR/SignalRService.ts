@@ -5,6 +5,7 @@ const signalUrl:string = baseUrlString.buildSignal;
 class SignalRService {
   private hubConnection: HubConnection | null = null;
   private receiveMessageCallback: ((message: string) => void) | null = null;
+  private receiveMessageConsolidatorCallback: ((message: string) => void) | null = null;
   private receiveCountMessageCallback: ((message: string) => void) | null = null;
   private receiveUpdateMessageCallback: ((message: string) => void) | null = null;
   private receiveApprovalUpdateMessageCallback: ((message: string) => void) | null = null;
@@ -28,6 +29,10 @@ class SignalRService {
       this.hubConnection.on('SendMessageToClients', (message: any) => {
         //console.log(message);
         this.handleReceivedMessage(message);
+      });
+      this.hubConnection.on('SendMessageToConsolidators', (message: any) => {
+        //console.log(message);
+        this.handleReceivedConsolidatorMessage(message);
       });
         this.hubConnection.on('SendMessageToClientsCount', (message: any) => {
         //console.log(message);
@@ -102,6 +107,13 @@ class SignalRService {
       this.receiveMessageCallback(message);
     }
   };
+
+  private handleReceivedConsolidatorMessage = (message: string) => {
+    if (this.receiveMessageConsolidatorCallback) {
+      this.receiveMessageConsolidatorCallback(message);
+    }
+  };
+
    private handleReceivedMessageCount = (message: string) => {
     //console.log(`Received message: ${message}`);
     if (this.receiveCountMessageCallback) {
@@ -123,8 +135,12 @@ class SignalRService {
     }
   };
 
+
   onReceiveMessage = (callback: (message: string) => void) => {
     this.receiveMessageCallback = callback;
+  };
+  onReceiveMessageConsolidator = (callback: (message: string) => void) => {
+    this.receiveMessageConsolidatorCallback = callback;
   };
 
   onReceiveMessageCount = (callback: (message: string) => void) => {

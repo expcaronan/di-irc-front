@@ -216,7 +216,33 @@ const [attendanceOpen, setAttendanceOpen] = useState(false);
                 </>
 
        }
+{
+   <li className="nav-item">
+            <a
+              href="#"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("task/document/cosolidation/list");
+              }}
+              className="nav-link d-flex align-items-center"
+            >
+              <span className="sidebar-icon">
+                <span className="bi bi-card-list"></span>
+              </span>
 
+              <span className="text-nowrap">
+                For Consolidation
+              </span>
+
+             
+                <span className="badge rounded-pill bg-danger">
+                  {0}
+                </span>
+             
+            </a>
+          </li>
+  
+}
               <li className="nav-item">
                 <a href="#" onClick={() => navigate("/task/document/approved/list")} className="nav-link d-flex align-items-center text-truncate ">
                   <span className="sidebar-icon">
@@ -251,8 +277,8 @@ const [attendanceOpen, setAttendanceOpen] = useState(false);
                   <span className="sidebar-text">Employees</span>
                 </a>
               </li>
-</>
-  }
+              </>
+                }
   
             
 
