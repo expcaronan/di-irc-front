@@ -1,7 +1,8 @@
 import baseUrlString from "../Api/baseUrlString";
 import { taskDocumentAssignedDepartmentBaseModel } from "../Interfaces/BaseModel/taskDocumentAssignedDepartmentBaseModel";
+import { taskDocumentForAssignedDeptModel } from "../Interfaces/BaseModel/taskDocumentForAssignedDeptModel";
 
-const getTestNotifications = async (accessToken: string, departmentId:number,differenceData: taskDocumentAssignedDepartmentBaseModel[]) => {
+const getTestNotifications = async (accessToken: string, departmentId:number,differenceData: taskDocumentForAssignedDeptModel[]) => {
 try {
 const API_URL = baseUrlString.test;
 const Token = accessToken

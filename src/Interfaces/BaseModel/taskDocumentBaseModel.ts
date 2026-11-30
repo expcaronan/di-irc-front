@@ -1,6 +1,7 @@
 import TaskDocumentConsolidatorDto from "../TaskDocumentConsolidatorDto";
 import { employeeUserBaseModel } from "./employeeUserBaseModel";
 import { taskDocumentAssignedDepartmentBaseModel } from "./taskDocumentAssignedDepartmentBaseModel";
+import { taskSupervisorCommentBaseModel } from "./taskSupervisorCommentBaseModel";
 
 
 export interface taskDocumentBaseModel {
@@ -19,4 +20,5 @@ export interface taskDocumentBaseModel {
   officeId:number,
   taskDocumentAssignedDepartment?: taskDocumentAssignedDepartmentBaseModel[] | null,
   taskDocumentConsolidatorDto?:TaskDocumentConsolidatorDto
+  taskSupervisorComments?:taskSupervisorCommentBaseModel[]
 }

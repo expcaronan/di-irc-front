@@ -12,9 +12,10 @@ interface Props {
     employeeId:number,
     deptId:number
     documentRefNumber:string,
-    dueDate:string
+    dueDate:string,
+    taskHierarchy:number
   }
-  function TaskHandleApproveModal({ isOpen, closeModal,taskDocumentStatusId,employeeId,deptId,taskDocumentId,documentRefNumber,dueDate }: Props) {
+function TaskHandleApproveModal({ isOpen, closeModal,taskDocumentStatusId,employeeId,deptId,taskDocumentId,documentRefNumber,dueDate,taskHierarchy }: Props) {
 const [loading, setLoading] =useState(false);
 const navigate = useNavigate();
 const [updateTaskDocumentStatus] = useUpdateTaskDocumentStatusMutation();
@@ -27,6 +28,7 @@ const [input, setInput] = useState({
     taskDocumentId:Number(taskDocumentId),
     documentRefNumber:documentRefNumber,
     dueDate:dueDate,
+    taskHierarchy:taskHierarchy,
 });
 const handleUserInput = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
   const { name, value } = e.target;
@@ -44,7 +46,7 @@ const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) =>{
     if (loading) return;
     setLoading(true);
     try {
-      console.log("input",dueDate);
+      console.log("input",taskHierarchy);
     const response = await updateTaskDocumentStatus({deptId: deptId, taskDocumentStatusData: {
         taskDocumentStatusId: input.taskDocumentStatusId,
         taskStatusId: input.taskStatusId,
@@ -53,6 +55,7 @@ const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) =>{
         taskDocumentId: input.taskDocumentId,
         documentRefNumber: input.documentRefNumber,
         dueDate: input.dueDate,
+        taskHierarchy: input.taskHierarchy,
     }}).unwrap();
    
      if(response?.isSuccess == true){

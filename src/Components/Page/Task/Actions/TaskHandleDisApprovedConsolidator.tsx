@@ -60,7 +60,7 @@ const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) =>{
      
         const modal = document.getElementById('exampleModalAddEmp');
         if (modal) {
-            toast.success('Successfully Approved!', {
+            toast.warning('Successfully Created!', {
                 position: "top-right", 
                 autoClose: 5000, 
               });

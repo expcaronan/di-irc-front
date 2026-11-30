@@ -16,7 +16,6 @@ interface props{
 }
 function CalendarQuery({userDetails}:props) {
 
-
 const [loading, setLoading]= useState(false);
 const { data, isLoading } =
     useGetCalendarEventFilterByEmpIdDeptIdListQuery({
@@ -181,6 +180,7 @@ const weekDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
                   weekDays={weekDays}
                   year={year}
                   month={month}
+                  employeeId={userDetails.employeeId}
               />
           ) : null
       ) : (

@@ -8,8 +8,9 @@ import { useNavigate } from 'react-router-dom';
 interface props{
   calendarDeptData:calendarDeptEmpModel
   onSuccess: () => void;
+  employeeId:number;
 }
-function AddEventForm({calendarDeptData,onSuccess}:props) {
+function AddEventForm({calendarDeptData,onSuccess,employeeId}:props) {
 
 const [loading, setLoading] =useState(false);
 
@@ -30,6 +31,7 @@ const [input, setInput] = useState({
            dateEnd:new Date().toISOString().split('T')[0],
            timeStart:"17:00",
            timeEnd:"18:00",
+           createdByEmployeeId:employeeId,
            departmentIds:[] as number[],
            employeedIds:[] as number[],
 });

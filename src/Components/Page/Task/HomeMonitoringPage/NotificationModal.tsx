@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import MainLoader from '../../../Common/MainLoader';
 import { taskDocumentAssignedDepartmentBaseModel } from '../../../../Interfaces/BaseModel/taskDocumentAssignedDepartmentBaseModel';
 import formatMonthDayYear from '../../../../Helpers/formatMonthDayYear';
+import { taskDocumentForAssignedDeptModel } from '../../../../Interfaces/BaseModel/taskDocumentForAssignedDeptModel';
 
 interface Props {
     isOpen: boolean; 
     closeModal: () => void; 
-    documentList:taskDocumentAssignedDepartmentBaseModel[],
+    documentList:taskDocumentForAssignedDeptModel[],
     accessToken:string
   }
 function NotificationModal({ isOpen, closeModal,documentList,accessToken }: Props) {

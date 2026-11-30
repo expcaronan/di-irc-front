@@ -78,8 +78,8 @@ useEffect(() => {
 useEffect(() =>{
     setLoading(true);
     if(data && !isLoading){
-        setTaskDocumentList(data.result);
-        setTotalRecords(data.totalCount)
+        setTaskDocumentList(data.result.data);
+        setTotalRecords(data.result.totalCount)
     }
     setLoading(false);
 },[data]);
@@ -186,7 +186,7 @@ useEffect(() =>{
 
       </div>
 
-      <DocumentApprovedTableNew approvedDocuments={taskDocumentList} employeeId={userDetails.employeeId} />
+      <DocumentApprovedTableNew approvedDocuments={taskDocumentList} userDetails={userDetails} />
 
       <div className="d-flex mx-5 justify-content-end align-items-center">
         <div>Rows per page: </div>

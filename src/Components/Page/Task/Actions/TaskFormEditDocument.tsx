@@ -11,6 +11,7 @@ import { registrySectionModel } from '../../../../Interfaces/BaseModel/registryS
 import { taskDocumentBaseModel } from '../../../../Interfaces/BaseModel/taskDocumentBaseModel';
 import HomeFileViewer from '../../../../Pages/Viewer/HomeFileViewer';
 import { MainLoader } from '../../../Common/Index';
+import { employeeUserBaseModel } from '../../../../Interfaces/BaseModel/employeeUserBaseModel';
 
  interface props {
         employeeId:number,
@@ -21,7 +22,7 @@ import { MainLoader } from '../../../Common/Index';
 function TaskFormEditDocument({employeeId,dropdownListData,taskDocumentData}:props) {
     //console.log(employeeId);
     //console.log(dropdownListData);
-    //console.log(taskDocumentData);
+    console.log(taskDocumentData);
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
     const [file, setFile] = useState<File | null>(null);
@@ -29,11 +30,14 @@ function TaskFormEditDocument({employeeId,dropdownListData,taskDocumentData}:pro
     const [selectedFile, setSelectedFile] = useState<string | null>(null);
 
     const [input, setInput] = useState({
+       consolidatorEmployeeId:taskDocumentData?.taskDocumentConsolidatorDto?.employeeId ?? 0,
+       consolidatorDepartmentId:taskDocumentData?.taskDocumentConsolidatorDto?.departmentId ?? 0,
+       chooseConsolidator:taskDocumentData?.taskDocumentConsolidatorDto?.employeeId == 0 ? "Section" : "Employee",
        taskDocumentId:taskDocumentData.id,
        documentRefNumber:taskDocumentData.documentRefNumber,
        documentTitle:taskDocumentData.documentTitle,
-       documentDescription:taskDocumentData.documentDescription,
-       remarks:"",
+       documentDescription:taskDocumentData?.documentDescription ?? "",
+       remarks:taskDocumentData?.taskDocumentAssignedDepartment?.find(a => a.isActive == true)?.remarks,
        dateCreated:taskDocumentData.dateCreated,
        dueDate: taskDocumentData.dueDate
               ? taskDocumentData.dueDate.split("T")[0]
@@ -43,7 +47,9 @@ function TaskFormEditDocument({employeeId,dropdownListData,taskDocumentData}:pro
        documentFilePath:taskDocumentData.documentFilePath,
        officeId:taskDocumentData.officeId,
        registrySectionId:taskDocumentData.registrySectionId,
-       assignedDepartmenIds:[] as number[],
+       assignedDepartmenIds: taskDocumentData?.taskDocumentAssignedDepartment?.map(
+        (item) => item.assignedToDepartmentId
+        ),
        forChiefAction:taskDocumentData.forChiefAction,
     });
 
@@ -61,6 +67,8 @@ function TaskFormEditDocument({employeeId,dropdownListData,taskDocumentData}:pro
             const formData = new FormData(); 
             formData.append( "taskDocumentId", input.taskDocumentId.toString() ); 
             formData.append( "documentRefNumber", input.documentRefNumber.toString() ); 
+            formData.append( "consolidatorEmployeeId", input?.consolidatorEmployeeId?.toString()); 
+            formData.append( "consolidatorDepartmentId", input?.consolidatorDepartmentId?.toString()); 
             formData.append( "documentTitle", input.documentTitle ?? "" ); 
             formData.append( "documentDescription", input.documentDescription ?? "" ); 
             formData.append( "dateCreated", input.dateCreated ); 
@@ -68,11 +76,11 @@ function TaskFormEditDocument({employeeId,dropdownListData,taskDocumentData}:pro
             formData.append( "isActive", input.isActive.toString() ); 
             formData.append( "officeId", input?.officeId?.toString()); 
             formData.append( "registrySectionId", input?.registrySectionId?.toString()); 
-            formData.append( "remarks", input?.remarks); 
+            formData.append( "remarks", input?.remarks ?? ""); 
             formData.append( "forChiefAction", input?.forChiefAction?.toString());
             formData.append( "documentFilePath", input?.documentFilePath ?? "");
             formData.append( "createdByEmployeeId", input.createdByEmployeeId.toString() );
-            input.assignedDepartmenIds.forEach((employeeId) => {
+            input?.assignedDepartmenIds?.forEach((employeeId) => {
                 formData.append("assignedDepartmenIds", employeeId.toString());
             });
             if (file) { 
@@ -91,6 +99,9 @@ function TaskFormEditDocument({employeeId,dropdownListData,taskDocumentData}:pro
                   });
                 const today = new Date().toISOString().split('T')[0];
                 setInput({ 
+                consolidatorEmployeeId:0,
+                consolidatorDepartmentId:0,
+                 chooseConsolidator:"",
                 taskDocumentId:0,
                 documentRefNumber: "", 
                 documentTitle: "", 
@@ -139,15 +150,30 @@ function TaskFormEditDocument({employeeId,dropdownListData,taskDocumentData}:pro
         const selectedFile = e.target.files?.[0] ?? null; setFile(selectedFile); 
     };
 
-   const handleUserInput = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  //  const handleUserInput = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  //    const { name, value } = e.target;
+  //    let processedValue: any = value;
+  //    setInput((prev) => ({
+  //      ...prev,
+  //      [name]: processedValue
+  //    }));
+  //  };
+ const handleUserInput = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
      const { name, value } = e.target;
-     let processedValue: any = value;
-     setInput((prev) => ({
-       ...prev,
-       [name]: processedValue
-     }));
-   };
+    setInput((prev) => ({
+        ...prev,
+        [name]:
+            name === "consolidatorEmployeeId" ||
+            name === "consolidatorDepartmentId"
+                ? Number(value)
+                : value,
 
+        ...(name === "chooseDepartment" && {
+            consolidatorDepartmentId: 0,
+            consolidatorEmployeeId: 0
+        })
+    }));
+   };
    
   return (
    <div className="task-form-container">
@@ -219,10 +245,62 @@ function TaskFormEditDocument({employeeId,dropdownListData,taskDocumentData}:pro
                <option value="true">Yes</option>
            </select>  
 </div>
-
-<div className="mb-3" hidden={input?.forChiefAction == true}>
+  <div className="mb-3">
+              <label htmlFor="Consolidator" className="col-form-label">Choose Consolidator</label>
+             <select
+              required
+               className="form-group form-select"
+               name='chooseConsolidator'
+              value={input?.chooseConsolidator == "Employee" ? "Employee" : "Section"}
+               onChange={handleUserInput}
+               >
+               <option value="">-=Consolidators=-</option>
+               <option value="Employee">Employee</option>
+               <option value="Section">Section</option>
+           </select>  
+          </div>
+{input.chooseConsolidator === "Section" && (
+  <>
+    <label htmlFor="consolidatorDepartmentId" className="col-form-label">Select Section</label>
+            <select
+               required
+               className="form-group form-select"
+               name='consolidatorDepartmentId'
+               value={input.consolidatorDepartmentId}
+               onChange={handleUserInput}
+               >
+               <option value="0">-=Consolidator Sections=-</option>
+               {dropdownListData.departments?.map((option: departmentModel, index: number) => (
+               <option key={option.id} value={option.id}>
+                   {option.departmentName}
+               </option>
+               ))}
+    </select> 
+  </>
+)}
+{input.chooseConsolidator === "Employee" && (
+  <>
+     <label htmlFor="consolidatorEmployeeId" className="col-form-label">Select Employee</label>
+            <select
+               required
+               className="form-group form-select"
+               name='consolidatorEmployeeId'
+               value={input.consolidatorEmployeeId}
+               onChange={handleUserInput}
+               >
+               <option value="0">-=Consolidator Employee=-</option>
+               {dropdownListData.employees?.map((option: employeeUserBaseModel, index: number) => (
+               <option key={option.id} value={option.id}>
+                   {option.firstName+" "+option.lastName}
+               </option>
+               ))}
+            </select>  
+  </>
+)}
   
 
+<div className="mb-3" hidden={input?.forChiefAction == true && input.assignedDepartmenIds?.length == 0}>
+  
   <label
     htmlFor="assignedEmployeeIds"
     className="col-form-label"
@@ -243,7 +321,7 @@ function TaskFormEditDocument({employeeId,dropdownListData,taskDocumentData}:pro
       setInput((prev) => ({
         ...prev,
         assignedDepartmenIds: [
-          ...prev.assignedDepartmenIds,
+          ...(prev?.assignedDepartmenIds ?? []),
           selectedId
         ]
       }));
@@ -254,7 +332,7 @@ function TaskFormEditDocument({employeeId,dropdownListData,taskDocumentData}:pro
     {dropdownListData.departments
       ?.filter(
         (dept: departmentModel) =>
-          !input.assignedDepartmenIds.includes(dept.id)
+          !input?.assignedDepartmenIds?.includes(dept.id)
       )
       .map((dept: departmentModel) => (
         <option
@@ -268,7 +346,7 @@ function TaskFormEditDocument({employeeId,dropdownListData,taskDocumentData}:pro
 
   {/* Selected departments */}
   <div className="mt-2 d-flex flex-wrap gap-2">
-    {input.assignedDepartmenIds.map((id) => {
+    {input?.assignedDepartmenIds?.map((id) => {
       const dpt = dropdownListData.departments.find(
         (dpt: departmentModel) => dpt.id === id
       );
@@ -288,7 +366,7 @@ function TaskFormEditDocument({employeeId,dropdownListData,taskDocumentData}:pro
               setInput((prev) => ({
                 ...prev,
                 assignedDepartmenIds:
-                  prev.assignedDepartmenIds.filter(
+                  prev?.assignedDepartmenIds?.filter(
                     (dptId) => dptId !== id
                   )
               }));
@@ -306,6 +384,7 @@ function TaskFormEditDocument({employeeId,dropdownListData,taskDocumentData}:pro
     })}
   </div>
 </div>
+
 
 
     <label htmlFor="recipient-name" className="col-form-label">Select Office</label>

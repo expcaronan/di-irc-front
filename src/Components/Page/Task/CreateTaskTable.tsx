@@ -27,7 +27,7 @@ interface props{
 }
 
 function CreateTaskTable({userDetails,taskDocumentList,employeeId, empToken,deptId,designationName}:props) {
-    //console.log(taskDocumentList);
+    console.log(taskDocumentList);
    
     const [isModalOpenA, setIsModalOpenA] = useState(false);
     const [isModalOpenD, setIsModalOpenD] = useState(false);
@@ -37,6 +37,7 @@ function CreateTaskTable({userDetails,taskDocumentList,employeeId, empToken,dept
     const [isModalOpenDelete, setIsModalOpenDelete] = useState(false);
     const [isModalOpenEdit, setIsModalOpenEdit] = useState(false);
     const [getDeptId, setGetDeptId] = useState(0);
+    const [getTaskHierarchy, setGetTaskHierarchy] = useState(0);
     const [taskDocumentConsolidatorData,setTaskDocumentConsolidatorData] = useState<TaskDocumentConsolidatorDto>()
     const [taskDocumentConsolidatorDataForApproval,setTaskDocumentConsolidatorDataForApproval] = useState<TaskDocumentConsolidatorDto>()
          const [dateCheck, setDateCheck] = useState("");
@@ -119,7 +120,7 @@ function CreateTaskTable({userDetails,taskDocumentList,employeeId, empToken,dept
         setIsModalOpenConsolidateDisApprove(true)
     })
 
-    const handleApproved = ((id:number, taskDocumentId:number,deptId:number,documentRefNumber:string, dueDate:string)=>{
+    const handleApproved = ((id:number, taskDocumentId:number,deptId:number,documentRefNumber:string, dueDate:string, taskHierarchy:number)=>{
         console.log(dueDate);
          setIsModalOpenA(true);
          setTaskDocumentStatusId(id)
@@ -127,17 +128,17 @@ function CreateTaskTable({userDetails,taskDocumentList,employeeId, empToken,dept
          setGetDeptId(deptId)
          setGetDocumentRefNumber(documentRefNumber)
          setGetDueDate(dueDate)
-
+         setGetTaskHierarchy(taskHierarchy);
 
     })
-    const handleDisApproved = ((id:number,taskDocumentId:number, deptId:number, documentRefNumber:string, dueDate:string )=>{
+    const handleDisApproved = ((id:number,taskDocumentId:number, deptId:number, documentRefNumber:string, dueDate:string,taskHierarchy:number )=>{
          setIsModalOpenD(true);
          setTaskDocumentStatusId(id)
          setGetTaskDocumentId(taskDocumentId)
          setGetDeptId(deptId)
          setGetDocumentRefNumber(documentRefNumber)
          setGetDueDate(dueDate)
-    
+         setGetTaskHierarchy(taskHierarchy);
     })
  
     const handleDelete = ((id:number)=>{
@@ -296,7 +297,7 @@ try {
             </>
         }
         {
-            isModalOpenD && taskDocumentStatusId &&
+            isModalOpenD && taskDocumentStatusId && getTaskHierarchy &&
             <> <TaskHandleDisApproveModal 
             isOpen={isModalOpenD} closeModal={closeModal} 
             taskDocumentStatusId={taskDocumentStatusId} 
@@ -305,11 +306,12 @@ try {
             taskDocumentId={getTaskDocumentId}
             documentRefNumber={getDocumentRefNumber}
             dueDate={getDueDate}
+            taskHierarchy={getTaskHierarchy}
             />
             </>
         }
         {
-            isModalOpenA && taskDocumentStatusId &&
+            isModalOpenA && taskDocumentStatusId && getTaskHierarchy &&
             <> <TaskHandleApproveModal 
             isOpen={isModalOpenA} closeModal={closeModal} 
             taskDocumentStatusId={taskDocumentStatusId} employeeId={employeeId}
@@ -317,6 +319,7 @@ try {
             taskDocumentId={getTaskDocumentId}
             documentRefNumber={getDocumentRefNumber}
             dueDate={getDueDate}
+            taskHierarchy={getTaskHierarchy}
             />
             </>
         }
@@ -429,7 +432,15 @@ try {
         </thead>
         <tbody className="position-relative">
     {taskDocumentList?.map((rowData, rowIndex) => {
+        const activeStatuses =
+        rowData.taskDocumentAssignedDepartment
+            ?.flatMap(dept => dept.taskDocumentStatus ?? [])
+            .filter(status => status.isActive) ?? [];
 
+        const hasStatus = (id: number) =>
+            activeStatuses.some(s => s.taskStatusId === id);
+
+        const rowClass = hasStatus(4) || rowData.taskDocumentConsolidatorDto?.statusId === 4 ? "action-approaching" : "";
         const isExpanded = expandedRows.includes(rowData.id);
 
         return (
@@ -441,24 +452,8 @@ try {
 
                <tr
                     className={
-                        rowData.taskDocumentAssignedDepartment
-                            ?.find(dept =>
-                                dept.taskDocumentStatus?.some(status => status.isActive)
-                            )
-                            ?.taskDocumentStatus
-                            ?.find(status => status.isActive)
-                            ?.taskStatusId === 4
-                            ? "action-approaching"
-                            :  rowData.taskDocumentAssignedDepartment
-                            ?.find(dept =>
-                                dept.taskDocumentStatus?.some(status => status.isActive)
-                            )
-                            ?.taskDocumentStatus
-                            ?.find(status => status.isActive)
-                            ?.taskStatusId === 5 
-                            ?""
-                            :
-                            ""
+                     rowClass
+                       
                     }
                 >
                     <td>
@@ -487,7 +482,7 @@ try {
                                 ?.taskDocumentStatus
                                 ?.find(status => status.isActive)
                                 ?.taskStatusId !== 5 != null
-                                ?    <a
+                                ?    <a className="btn btn-sm btn-outline-danger me-2"
                                 style={{ cursor: "pointer" }}
                                 onClick={() => handleDelete(rowData.id)}
                             >
@@ -508,6 +503,7 @@ try {
                                 ?    <a
                                 style={{ cursor: "pointer" }}
                                 onClick={() => handleEdit(rowData)}
+                                className="btn btn-sm btn-outline-success me-2"
                             >
                                 <i className="bi bi-pencil"></i>
                             </a>
@@ -515,8 +511,6 @@ try {
                             
                         }
                      
-
-
                        {
                         rowData.forChiefAction && (() => {
                             const hasHeadOrChief =
@@ -797,8 +791,9 @@ try {
                                                                         (a) => a.isActive === true)?.id ?? 0, 
                                                                         dept.taskDocumentId,
                                                                         dept?.assignedToDepartmentId ?? 0,
-                                                                        dept?.taskDocument?.documentRefNumber ?? "",
-                                                                        rowData?.dueDate ?? "")
+                                                                        rowData?.documentRefNumber ?? "",
+                                                                        rowData?.dueDate ?? "",
+                                                                        dept?.taskHierarchy ?? 0)
                                                                     }
                                                         >
                                                         <i className="bi bi-check-circle"></i>
@@ -812,7 +807,8 @@ try {
                                                                         dept.taskDocumentId,
                                                                         dept?.assignedToDepartmentId ?? 0,
                                                                         rowData?.documentRefNumber ?? "",
-                                                                        rowData?.dueDate ?? ""
+                                                                        rowData?.dueDate ?? "",
+                                                                        dept?.taskHierarchy ?? 0
                                                                     )
                                                                     }
                                                         >

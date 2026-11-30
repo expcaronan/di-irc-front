@@ -11,6 +11,8 @@ import notifiedUserBaseModel from '../../../../Interfaces/BaseModel/notifiedUser
 import DocumentAssignedCompare from './DocumentAssignedCompare';
 import signalRService from '../../../../Helpers/SignalR/SignalRService';
 import sMessage from '../../../../Helpers/SignalR/sMessage';
+import { taskDocumentAssignedDepartmentForMonitoringModel } from '../../../../Interfaces/BaseModel/TaskDocumentAssignedDepartmentForMonitoringMode,';
+import { taskDocumentForAssignedDeptModel } from '../../../../Interfaces/BaseModel/taskDocumentForAssignedDeptModel';
 interface props{
     userDetails:EmployeeUserModel
     notificationList:notifiedUserBaseModel[]
@@ -19,7 +21,7 @@ interface props{
 function DocumentAssignedByQuery({userDetails, notificationList, accessToken}:props) {
 
 const [loading, setLoading] = useState(false);
-const [taskDocumentList, setTaskDocumentList] = useState<taskDocumentAssignedDepartmentBaseModel[]>([])
+const [taskDocumentList, setTaskDocumentList] = useState<taskDocumentForAssignedDeptModel[]>([])
 const [filters, setFilters] = useState({ 
   searchString: "",
   fromDate:"",
@@ -39,8 +41,6 @@ const [apiFilters, setApiFilters] = useState({
     toDate:"",
     dStatus:0,
 });
-
-
     const {data, isLoading, refetch} = useGetAllTaskDocumentsWithAssignedDepartmentByIdQuery({
         ...(apiFilters && {
           dStatus:apiFilters.dStatus,
@@ -55,7 +55,7 @@ const [apiFilters, setApiFilters] = useState({
 
 useEffect(() => {
   const handleMessage = (message: any) => {
-    console.log(taskDocumentList);
+    //console.log(taskDocumentList);
 //    console.log(message?.departmentId);
 //    console.log(userDetails?.departmentId);
     if(taskDocumentList?.length <= 0 ){
@@ -68,15 +68,15 @@ useEffect(() => {
     }
     else
     if (message?.message == "TaskDocument" && message?.departmentId == userDetails?.departmentId && taskDocumentList.length <= 0) {
-        const taskList = message?.data as taskDocumentAssignedDepartmentBaseModel;
-         console.log("new")
-        if(taskDocumentList != null){
-            setTaskDocumentList(previous => [
-                taskList,
-                ...previous?.filter(item => item?.id !== taskList?.id)
-            ]);
-        }    
-   
+        // const taskList = message?.data as taskDocumentAssignedDepartmentBaseModel;
+        //  console.log("new")
+        // if(taskDocumentList != null){
+        //     setTaskDocumentList(previous => [
+        //         taskList,
+        //         ...previous?.filter(item => item?.id !== taskList?.id)
+        //     ]);
+        // }    
+          refetch();
     }    
     else{
         //console.log("new return")
@@ -92,7 +92,7 @@ useEffect(() => {
 useEffect(() =>{
     setLoading(true);
     if(data && !isLoading){
-        console.log(data);
+        //console.log(data?.result);
         setTaskDocumentList(data?.result);
     }
     setLoading(false);

@@ -11,11 +11,12 @@ interface Props {
     taskDocumentStatusId:number,
     employeeId:number,
     deptId:number,
-    taskDocumentId:number
-    documentRefNumber:string
-    dueDate:string
+    taskDocumentId:number,
+    documentRefNumber:string,
+    dueDate:string,
+    taskHierarchy:number
   }
-function TaskHandleDisApproveModal({ isOpen, closeModal,taskDocumentStatusId,employeeId,deptId,taskDocumentId,documentRefNumber,dueDate}: Props) {
+function TaskHandleDisApproveModal({ isOpen, closeModal,taskDocumentStatusId,employeeId,deptId,taskDocumentId,documentRefNumber,dueDate,taskHierarchy}: Props) {
 const [loading, setLoading] =useState(false);
 const navigate = useNavigate();
 const [updateTaskDocumentStatus] = useUpdateTaskDocumentStatusMutation();
@@ -28,6 +29,7 @@ const [input, setInput] = useState({
     taskDocumentId:taskDocumentId,
     documentRefNumber:documentRefNumber,
     dueDate:dueDate,
+    taskHierarchy: taskHierarchy,
 });
 
    

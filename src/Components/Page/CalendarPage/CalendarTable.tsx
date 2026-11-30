@@ -6,20 +6,24 @@ import AddEvent from "./Actions/AddEvent";
 
 import formatDate from "../../../Helpers/formatDate";
 import toDateOnly from "../../../Helpers/toDateOnly";
+import ShowDetailsModal from "../Task/HomeMonitoringPage/ShowDetailsModal";
+import EditEvent from "./Actions/EditEvent";
+import calendarDeptEmpModel from "../../../Interfaces/CalendarModel/calendarDeptEmpModel";
+import calendarEventModelWithDeptANdEmp from "../../../Interfaces/CalendarModel/calendarEventModelWithDeptANdEmp";
 
 interface props{
   events: calendarEventModel[];
   weekDays:any[];
   year:any;
   month:any;
+  employeeId:number;
 }
 
-function CalendarTable({events, weekDays, year, month}:props) {
+function CalendarTable({events, weekDays, year, month,employeeId}:props) {
 
 
 
-
-//console.log("Events is Array:", Array.isArray(events));
+console.log("Events is Array:", events);
 const getCalendarDays = (year: number, month: number) => {
   
   const firstDay = new Date(year, month, 1);
@@ -59,12 +63,17 @@ const calendarDays = useMemo(
 );
 
 const [isModalOpen, setIsModalOpen] = useState(false);
+const [isModalOpenEdit, setIsModalOpenEdit] = useState(false);
+const [getEmployeeId, setGetEmployeeId] = useState(Number);
 const closeModal = () => {
       setIsModalOpen(false);
+      setIsModalOpenEdit(false);
 };
 
 const handleAddEvent = async() =>{
       setIsModalOpen(true);
+      setIsModalOpenEdit(true);
+      setGetEmployeeId(employeeId)
       //console.log("evetns"+getEventSegments(calendarDays));
 }
 
@@ -213,13 +222,38 @@ const getEventSegments = (
   return segments;
 };
 
-   
+const [calendarDeptData, setCalendarDeptData] = useState<calendarEventModelWithDeptANdEmp>();
+const ShowDetails = ((eventData:calendarEventModel) =>{
+  console.log(eventData);
+  const convertedData: calendarEventModelWithDeptANdEmp = {
+        id: eventData.id,
+        title: eventData.title,
+        dateStart: eventData.dateStart,
+        dateEnd: eventData.dateEnd,
+        timeStart: eventData.timeStart ?? null,
+        timeEnd: eventData.timeEnd ?? null,
+        color: eventData.color,
+        createdByEmployeeId:eventData.createdByEmployeeId,
+        departmentIds: eventData.calendarEventDepartments.map(
+                            dept => dept.departmentId
+                        ),
+        employeeIds: eventData.calendarEventEmployees.map(emp => emp.employeeId)
+    };
+    setCalendarDeptData(convertedData);
+    setIsModalOpenEdit(true);
+});
+
   return (
      
     <div>
       {
-        isModalOpen && <> <AddEvent isOpen={isModalOpen} closeModal={closeModal} />
+        isModalOpen && <> <AddEvent isOpen={isModalOpen} closeModal={closeModal} employeeId={getEmployeeId}/>
         </>
+      }
+      {
+         isModalOpenEdit && <> <EditEvent isOpen={isModalOpenEdit} closeModal={closeModal} calendarDeptData={calendarDeptData}/>
+        </>
+
       }
 
       {/* Week Header */}
@@ -273,7 +307,7 @@ const getEventSegments = (
             (segment, index) => {
               const event = segment.event;
               const currentMonth = segment.currentMonth;
-             
+              //console.log(event);
               return (
                 // currentMonth &&
                 <div
@@ -290,8 +324,12 @@ const getEventSegments = (
                   }}
                 >
                   <span className="event-title">
-                    {event.title}
-                  </span>
+                    <a type="button"
+                            className="btn btn-sm me-2 fontColor"
+                            onClick={() => ShowDetails(event)}>
+                      {event.title}
+                    </a>
+                  </span>s
 
                   {event.timeStart && (
                     <span className="event-time">

@@ -10,6 +10,7 @@ import officeBaseModel from '../../../../Interfaces/BaseModel/officeBaseModel';
 import { registrySectionModel } from '../../../../Interfaces/BaseModel/registrySectionModel';
 import { taskDocumentBaseModel } from '../../../../Interfaces/BaseModel/taskDocumentBaseModel';
 import HomeFileViewer from '../../../../Pages/Viewer/HomeFileViewer';
+import { employeeUserBaseModel } from '../../../../Interfaces/BaseModel/employeeUserBaseModel';
  interface props {
         employeeId:number,
         dropdownListData:taskDocumentDropdown,
@@ -25,24 +26,29 @@ function TaskFormAddDepartment({employeeId,dropdownListData,taskDocumentData}:pr
     const[createDocument] = useUpdateTaskDocumentStatusAssingedDeptMutation();
     const [selectedFile, setSelectedFile] = useState<string | null>(null);
 
-    const [input, setInput] = useState({
-       taskDocumentId:taskDocumentData.id,
-       documentRefNumber:taskDocumentData.documentRefNumber,
-       documentTitle:taskDocumentData.documentTitle,
-       documentDescription:taskDocumentData.documentDescription,
-       remarks:"",
-       dateCreated:taskDocumentData.dateCreated,
-       dueDate: taskDocumentData.dueDate
-              ? taskDocumentData.dueDate.split("T")[0]
-              : "",
-       isActive:taskDocumentData.isActive,
-       createdByEmployeeId:taskDocumentData.createdByEmployeeId,
-       documentFilePath:taskDocumentData.documentFilePath,
-       officeId:taskDocumentData.officeId,
-       registrySectionId:taskDocumentData.registrySectionId,
-       assignedDepartmenIds:[] as number[],
-       forChiefAction:taskDocumentData.forChiefAction,
-    });
+  const [input, setInput] = useState({
+        consolidatorEmployeeId:taskDocumentData?.taskDocumentConsolidatorDto?.employeeId ?? 0,
+        consolidatorDepartmentId:taskDocumentData?.taskDocumentConsolidatorDto?.departmentId ?? 0,
+        chooseConsolidator:taskDocumentData?.taskDocumentConsolidatorDto?.employeeId == 0 ? "Section" : "Employee",
+        taskDocumentId:taskDocumentData.id,
+        documentRefNumber:taskDocumentData.documentRefNumber,
+        documentTitle:taskDocumentData.documentTitle,
+        documentDescription:taskDocumentData?.documentDescription ?? "",
+        remarks:taskDocumentData?.taskDocumentAssignedDepartment?.find(a => a.isActive == true)?.remarks,
+        dateCreated:taskDocumentData.dateCreated,
+        dueDate: taskDocumentData.dueDate
+               ? taskDocumentData.dueDate.split("T")[0]
+               : "",
+        isActive:taskDocumentData.isActive,
+        createdByEmployeeId:taskDocumentData.createdByEmployeeId,
+        documentFilePath:taskDocumentData.documentFilePath,
+        officeId:taskDocumentData.officeId,
+        registrySectionId:taskDocumentData.registrySectionId,
+        assignedDepartmenIds: taskDocumentData?.taskDocumentAssignedDepartment?.map(
+         (item) => item.assignedToDepartmentId
+         ),
+        forChiefAction:taskDocumentData.forChiefAction,
+     });
 
    
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) =>{
@@ -52,13 +58,15 @@ function TaskFormAddDepartment({employeeId,dropdownListData,taskDocumentData}:pr
         setLoading(true);
         try 
         {
-          if (input.assignedDepartmenIds.length === 0) {
+          if (input?.assignedDepartmenIds?.length === 0) {
               //alert("Please select at least one section.");
               return;
           }
             const formData = new FormData(); 
             formData.append( "taskDocumentId", input.taskDocumentId.toString() ); 
             formData.append( "documentRefNumber", input.documentRefNumber.toString() ); 
+            formData.append( "consolidatorEmployeeId", input?.consolidatorEmployeeId?.toString()); 
+            formData.append( "consolidatorDepartmentId", input?.consolidatorDepartmentId?.toString()); 
             formData.append( "documentTitle", input.documentTitle ?? "" ); 
             formData.append( "documentDescription", input.documentDescription ?? "" ); 
             formData.append( "dateCreated", input.dateCreated ); 
@@ -66,13 +74,12 @@ function TaskFormAddDepartment({employeeId,dropdownListData,taskDocumentData}:pr
             formData.append( "isActive", input.isActive.toString() ); 
             formData.append( "officeId", input?.officeId?.toString()); 
             formData.append( "registrySectionId", input?.registrySectionId?.toString()); 
-            formData.append( "remarks", input?.remarks); 
+            formData.append( "remarks", input?.remarks ?? ""); 
             formData.append( "forChiefAction", input?.forChiefAction?.toString());
             formData.append( "documentFilePath", input?.documentFilePath ?? "");
             formData.append( "createdByEmployeeId", input.createdByEmployeeId.toString() );
-            // formData.append("assignedEmployeeIds", JSON.stringify(input.assignedEmployeeIds));
-            input.assignedDepartmenIds.forEach((employeeId) => {
-            formData.append("assignedDepartmenIds", employeeId.toString());
+            input?.assignedDepartmenIds?.forEach((employeeId) => {
+                formData.append("assignedDepartmenIds", employeeId.toString());
             });
             if (file) { 
                 formData.append("file", file); 
@@ -90,7 +97,10 @@ function TaskFormAddDepartment({employeeId,dropdownListData,taskDocumentData}:pr
                     autoClose: 5000, 
                   });
                 const today = new Date().toISOString().split('T')[0];
-                setInput({ 
+                 setInput({ 
+                consolidatorEmployeeId:0,
+                consolidatorDepartmentId:0,
+                 chooseConsolidator:"",
                 taskDocumentId:0,
                 documentRefNumber: "", 
                 documentTitle: "", 
@@ -140,13 +150,21 @@ function TaskFormAddDepartment({employeeId,dropdownListData,taskDocumentData}:pr
     };
 
    const handleUserInput = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-     const { name, value } = e.target;
-     let processedValue: any = value;
-     setInput((prev) => ({
-       ...prev,
-       [name]: processedValue
-     }));
-   };
+       const { name, value } = e.target;
+      setInput((prev) => ({
+          ...prev,
+          [name]:
+              name === "consolidatorEmployeeId" ||
+              name === "consolidatorDepartmentId"
+                  ? Number(value)
+                  : value,
+  
+          ...(name === "chooseDepartment" && {
+              consolidatorDepartmentId: 0,
+              consolidatorEmployeeId: 0
+          })
+      }));
+     };
 
    
   return (
@@ -176,18 +194,7 @@ function TaskFormAddDepartment({employeeId,dropdownListData,taskDocumentData}:pr
                     required
                   />
                 </div>
-        
-                <div className="mb-3">
-                  <label className="form-label">Document Description</label>
-                  <input
-                    type="documentDescription"
-                    name="documentDescription"
-                    className="form-control"
-                    value={input.documentDescription ?? ""}
-                    onChange={handleUserInput}
-                    required
-                  />
-                </div>
+
                 <div className="mb-3">
                   <label htmlFor="dueDate" className="col-form-label">Due Date</label>
                   <input
@@ -201,6 +208,75 @@ function TaskFormAddDepartment({employeeId,dropdownListData,taskDocumentData}:pr
                 </div>
 
 <div className="mb-3">
+ <label htmlFor="forChiefAction" className="col-form-label">Chief Approval</label>
+             <select
+               required
+               className="form-group form-select"
+               name='forChiefAction'
+               value={input?.forChiefAction ? "true" : "false"}
+               onChange={handleUserInput}
+               >
+               <option value="">-=Chief Approval=-</option>
+               <option value="false">No</option>
+               <option value="true">Yes</option>
+           </select>  
+</div>
+  <div className="mb-3">
+              <label htmlFor="Consolidator" className="col-form-label">Choose Consolidator</label>
+             <select
+              required
+               className="form-group form-select"
+               name='chooseConsolidator'
+              value={input?.chooseConsolidator == "Employee" ? "Employee" : "Section"}
+               onChange={handleUserInput}
+               >
+               <option value="">-=Consolidators=-</option>
+               <option value="Employee">Employee</option>
+               <option value="Section">Section</option>
+           </select>  
+          </div>
+{input.chooseConsolidator === "Section" && (
+  <>
+    <label htmlFor="consolidatorDepartmentId" className="col-form-label">Select Section</label>
+            <select
+               required
+               className="form-group form-select"
+               name='consolidatorDepartmentId'
+               value={input.consolidatorDepartmentId}
+               onChange={handleUserInput}
+               >
+               <option value="0">-=Consolidator Sections=-</option>
+               {dropdownListData.departments?.map((option: departmentModel, index: number) => (
+               <option key={option.id} value={option.id}>
+                   {option.departmentName}
+               </option>
+               ))}
+    </select> 
+  </>
+)}
+{input.chooseConsolidator === "Employee" && (
+  <>
+     <label htmlFor="consolidatorEmployeeId" className="col-form-label">Select Employee</label>
+            <select
+               required
+               className="form-group form-select"
+               name='consolidatorEmployeeId'
+               value={input.consolidatorEmployeeId}
+               onChange={handleUserInput}
+               >
+               <option value="0">-=Consolidator Employee=-</option>
+               {dropdownListData.employees?.map((option: employeeUserBaseModel, index: number) => (
+               <option key={option.id} value={option.id}>
+                   {option.firstName+" "+option.lastName}
+               </option>
+               ))}
+            </select>  
+  </>
+)}
+  
+
+<div className="mb-3" hidden={input?.forChiefAction == true && input.assignedDepartmenIds?.length == 0}>
+  
  <label htmlFor="forChiefAction" className="col-form-label">Chief Approval</label>
              <select
                required
@@ -227,7 +303,7 @@ function TaskFormAddDepartment({employeeId,dropdownListData,taskDocumentData}:pr
           <select
             id="assignedEmployeeIds"
               className={`form-select ${
-                loading && input.assignedDepartmenIds.length === 0
+                loading && input?.assignedDepartmenIds?.length === 0
                   ? "is-invalid"
                   : ""
               }`}
@@ -240,7 +316,7 @@ function TaskFormAddDepartment({employeeId,dropdownListData,taskDocumentData}:pr
               setInput((prev) => ({
                 ...prev,
                 assignedDepartmenIds: [
-                  ...prev.assignedDepartmenIds,
+                  ...prev.assignedDepartmenIds ?? [],
                   selectedId
                 ]
               }));
@@ -250,7 +326,7 @@ function TaskFormAddDepartment({employeeId,dropdownListData,taskDocumentData}:pr
             {dropdownListData.departments
               ?.filter(
                 (dept: departmentModel) =>
-                  !input.assignedDepartmenIds.includes(dept.id)
+                  !input?.assignedDepartmenIds?.includes(dept.id)
               )
               .map((dept: departmentModel) => (
                 <option
@@ -261,7 +337,7 @@ function TaskFormAddDepartment({employeeId,dropdownListData,taskDocumentData}:pr
                 </option>
               ))}
           </select>
-           {loading && input.assignedDepartmenIds.length === 0 && (
+           {loading && input?.assignedDepartmenIds?.length === 0 && (
             <div className="invalid-feedback">
               Please select at least one section.
             </div>
@@ -269,7 +345,7 @@ function TaskFormAddDepartment({employeeId,dropdownListData,taskDocumentData}:pr
            
           {/* Selected departments */}
           <div className="mt-2 d-flex flex-wrap gap-2">
-            {input.assignedDepartmenIds.map((id) => {
+            {input?.assignedDepartmenIds?.map((id) => {
               const dpt = dropdownListData.departments.find(
                 (dpt: departmentModel) => dpt.id === id
               );
@@ -289,7 +365,7 @@ function TaskFormAddDepartment({employeeId,dropdownListData,taskDocumentData}:pr
                       setInput((prev) => ({
                         ...prev,
                         assignedDepartmenIds:
-                          prev.assignedDepartmenIds.filter(
+                          prev?.assignedDepartmenIds?.filter(
                             (dptId) => dptId !== id
                           )
                       }));
@@ -353,41 +429,7 @@ function TaskFormAddDepartment({employeeId,dropdownListData,taskDocumentData}:pr
                     onChange={handleUserInput}                  
                   />
                 </div>
-                {/* <div className="mb-3">
-                  <label htmlFor="assignedEmployeeIds" className="col-form-label">Assign Ressearchers</label>
-                  <select
-                      id="departments"
-                      required
-                      multiple
-                      className="form-select"
-                      name="assignedEmployeeIds"
-                      value={input.assignedEmployeeIds.map(String)}
-                      onChange={(e) => {
-                        const selectedIds = Array.from(
-                          e.target.selectedOptions,
-                          option => Number(option.value)
-                        );
-
-                        setInput(prev => ({
-                          ...prev,
-                          assignedEmployeeIds: selectedIds
-                        }));
-                      }}
-                    >
-                      {dropdownListData?.map(
-                        (option: EmployeeUserModel) => (
-                          <option
-                            key={option.id}
-                            value={option.id}
-                          >
-                            {option.firstName+" "+option.lastName+" "+option.id}
-                          </option>
-                        )
-                      )}
-                  </select> 
-                </div> */}
-
-
+               
 
                 <div className="mb-3"> 
                     <label htmlFor="documentFile" className="form-label" > Document File :{" "}</label> 

@@ -11,7 +11,7 @@ interface props{
   userDetails:EmployeeUserModel
 }
 function DocumentApprovedTableNew({approvedDocuments,userDetails}:props) {
-    console.log(approvedDocuments)
+    //console.log(approvedDocuments)
     const [selectedFile, setSelectedFile] = useState<string | null>(null);
     const [expandedRows, setExpandedRows] = useState<number[]>([]);
     

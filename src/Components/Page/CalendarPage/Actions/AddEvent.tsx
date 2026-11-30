@@ -9,10 +9,11 @@ import AddEventForm from './AddEventForm';
 import MainLoader from '../../../Common/MainLoader';
 interface Props {
     isOpen: boolean; 
+    employeeId:number,
     closeModal: () => void; 
   }
 
-function AddEvent({ isOpen, closeModal }: Props) {
+function AddEvent({ isOpen, closeModal,employeeId }: Props) {
    const[loading, setLoading] = useState(false);
        useEffect(() => {
           if (isOpen) {
@@ -61,7 +62,7 @@ function AddEvent({ isOpen, closeModal }: Props) {
               </button>
             </div>
                <div className="modal-body">
-                  { calendarDeptData ? <AddEventForm calendarDeptData={calendarDeptData}  onSuccess={handleStatusSuccess} />  : <MainLoader/>}
+                  { calendarDeptData ? <AddEventForm calendarDeptData={calendarDeptData}  onSuccess={handleStatusSuccess} employeeId={employeeId} />  : <MainLoader/>}
                </div>
            
           </div>

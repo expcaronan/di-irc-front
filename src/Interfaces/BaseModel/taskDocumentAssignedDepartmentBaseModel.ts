@@ -20,4 +20,5 @@ export interface taskDocumentAssignedDepartmentBaseModel {
   taskDocumentStatus:taskDocumentStatusBaseModel[] | null;
   taskSupervisorComment: taskSupervisorCommentBaseModel | null;
   isActive: boolean;
+  taskHierarchy?:number | 0;
 }

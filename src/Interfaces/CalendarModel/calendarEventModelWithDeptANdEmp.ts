@@ -1,4 +1,4 @@
-export default interface  calendarEventModel{
+export default interface  calendarEventModelWithDeptANdEmp{
     id: number,
     title: string,
     dateStart: string,
@@ -6,6 +6,7 @@ export default interface  calendarEventModel{
     timeStart: string | null,
     timeEnd: string | null,
     color: string,
+    createdByEmployeeId:number
     departmentIds:number[],
     employeeIds:number[],
 }

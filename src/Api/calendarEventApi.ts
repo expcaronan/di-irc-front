@@ -20,6 +20,17 @@ const calendarEventApi = createApi({
         }),
         invalidatesTags:['calendarEvent'],
       }),
+      updateCalendarEvent: builder.mutation({
+        query: (calendarData) => ({
+          url: "calendar/update",
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+          },
+          body: calendarData,
+        }),
+        invalidatesTags:['calendarEvent'],
+      }),
      
       getDetailsDropdownList:builder.query({
             query: ()=> ({
@@ -52,6 +63,7 @@ export const {
   useGetDetailsDropdownListQuery,
   useGetCalendarEventListQuery,
   useGetCalendarEventFilterByEmpIdDeptIdListQuery,
+  useUpdateCalendarEventMutation
   
   
   } = calendarEventApi;

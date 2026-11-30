@@ -8,23 +8,71 @@ import { taskDocumentAssignedDepartmentBaseModel } from '../../../../Interfaces/
 import { taskDocumentBaseModel } from '../../../../Interfaces/BaseModel/taskDocumentBaseModel';
 import getDocumentWarningColor from '../../../../Helpers/getDocumentWarningColor';
 import LongTextPopover from '../../../../Pages/LongTextPopover';
+import { taskDocumentForAssignedDeptModel } from '../../../../Interfaces/BaseModel/taskDocumentForAssignedDeptModel';
+import { taskDocumentAssDeptModelBase } from '../../../../Interfaces/BaseModel/taskDocumentAssDeptModelBase';
+import ShowDetailsModal from './ShowDetailsModal';
 interface props{
-    documentList:taskDocumentAssignedDepartmentBaseModel[]
+    documentList:taskDocumentForAssignedDeptModel[]
     employeeId:number,
     deptId:number,
 }
 function DocumentAssignedTable({documentList,employeeId,deptId}:props) {
-//console.log(documentList);
+console.log(documentList);
 
- 
 const [selectedFile, setSelectedFile] = useState<string | null>(null);
 //const [selectedFileDetails, setSelectedFileDetails] = useState<string | null>(null);
 const [selectedData, setSelectedData] = useState<taskDocumentAssignedDepartmentBaseModel>();
-
-const handleViewData = (data: taskDocumentAssignedDepartmentBaseModel) => {
-        setSelectedData(data);
+const [getShowDetails, setGetShowDetails] = useState(false);
+const [getShowDetailsData, setGetShowDetailsData] =useState<taskDocumentAssDeptModelBase[]>([]);
+const handleViewData = (data: taskDocumentForAssignedDeptModel) => {
+       const dataSelect: taskDocumentAssignedDepartmentBaseModel = {
+          id: data.id,
+          consolidatorDepartmentId: data.consolidatorDepartmentId,
+          department: data.department ?? null,
+          taskDocumentId: data.taskDocumentId,
+          taskDocument: data.taskDocument,
+          assignedDate: data.assignedDate,
+          dueDate: data.dueDate,
+          remarks: data.remarks,
+          taskDocumentStatus: data.taskDocumentStatus,
+          taskSupervisorComment: data.taskSupervisorComment,
+          taskHierarchy: data.taskHierarchy ?? 0,
+          isActive: data.isActive,
+          assignedToDepartmentId: 0,
+          consolidatorEmployeeId: 0
+      };
+        setSelectedData(dataSelect);
         setSelectedFile(data?.taskDocument?.documentFilePath ?? null)
 };
+
+   const closeModal = () => {
+        setGetShowDetails(false);
+    };
+const showDetails = (data: taskDocumentForAssignedDeptModel) => {
+        
+    //   const dataSelect: taskDocumentAssignedDepartmentBaseModel = {
+    //       id: data.id,
+    //       consolidatorDepartmentId: data.consolidatorDepartmentId,
+    //       department: data.department ?? null,
+    //       taskDocumentId: data.taskDocumentId,
+    //       taskDocument: data.taskDocument,
+    //       assignedDate: data.assignedDate,
+    //       dueDate: data.dueDate,
+    //       remarks: data.remarks,
+    //       taskDocumentStatus: data.taskDocumentStatus,
+    //       taskSupervisorComment: data.taskSupervisorComment,
+    //       taskHierarchy: data.taskHierarchy ?? 0,
+    //       isActive: data.isActive,
+    //       assignedToDepartmentId: 0,
+    //       consolidatorEmployeeId: 0
+    //   };
+
+  
+    setGetShowDetailsData(data?.taskDocumentAssignedDepartment ?? [])
+    setGetShowDetails(true);
+};
+
+
 
 
 
@@ -33,6 +81,14 @@ const handleViewData = (data: taskDocumentAssignedDepartmentBaseModel) => {
   return (
     
          <div className="task-page">
+             {getShowDetails && getShowDetailsData?.length > 0 && (
+                        <ShowDetailsModal
+                            isOpen={getShowDetails}
+                            closeModal={closeModal} 
+                            documentList={getShowDetailsData}
+                          
+                        />
+                    )} 
           <table id="example" className="table table-striped table-hover">
           <thead className="thead-light text-nowrap">
             <tr>
@@ -53,6 +109,7 @@ const handleViewData = (data: taskDocumentAssignedDepartmentBaseModel) => {
         </thead>
          <tbody className='position-relative'>
             {documentList?.filter(rowData => rowData != null).map((rowData, rowIndex) => (
+                
                 <tr key={rowIndex}
                   className={
                     rowData?.taskDocumentStatus?.find(
@@ -64,13 +121,33 @@ const handleViewData = (data: taskDocumentAssignedDepartmentBaseModel) => {
                         }
                 >
                     <td>{
-                             rowData?.taskDocumentStatus?.find(
+
+
+                        rowData?.taskDocumentStatus?.find(
                                     (a) => a.isActive === true
-                                )?.taskStatusId === 5 ? "" :
-                        <a style={{cursor:'pointer'}} 
-                            onClick={() => handleViewData(rowData)}>
-                        <i className="bi bi-pencil-square"></i>
-                        </a> 
+                                )?.taskStatusId === 6 || 
+                        rowData?.taskDocumentStatus?.find(
+                                    (a) => a.isActive === true
+                                )?.taskStatusId === 4 ||
+                        rowData?.taskDocumentStatus?.find(
+                                    (a) => a.isActive === true
+                                )?.taskStatusId === 3  
+                                ?  <a style={{cursor:'pointer'}} 
+                                    onClick={() => handleViewData(rowData)} 
+                                    type="button"
+                                    className="btn btn-sm btn-outline-success me-2">
+                                    <i className="bi bi-pencil-square" ></i>
+                                    </a> 
+                                :""
+                        
+                        }
+                        {
+                            <a style={{cursor:'pointer'}} 
+                                onClick={() => showDetails(rowData)} 
+                                 type="button"
+                            className="btn btn-sm btn-outline-primary me-2">
+                                <i className="bi bi-ticket-detailed"></i>
+                            </a> 
                         }
                        
                     </td>
@@ -176,6 +253,8 @@ const handleViewData = (data: taskDocumentAssignedDepartmentBaseModel) => {
                 documentTitle={selectedData?.taskDocument?.documentTitle ?? ""}
             />
         )}
+        
+        
         </div>  
  
   )

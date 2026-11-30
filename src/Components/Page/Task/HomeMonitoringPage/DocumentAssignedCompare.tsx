@@ -1,4 +1,3 @@
-
 import React, { useEffect, useMemo, useState } from 'react';
 import {
     taskDocumentAssignedDepartmentBaseModel
@@ -13,9 +12,10 @@ import apiResponse from '../../../../Interfaces/apiResponse';
 import formatDate from '../../../../Helpers/formatDate';
 import EmployeeUserModel from '../../../../Interfaces/EmployeeUserModel';
 import getTestNotifications from '../../../../Helpers/getTestNotifications';
+import { taskDocumentForAssignedDeptModel } from '../../../../Interfaces/BaseModel/taskDocumentForAssignedDeptModel';
 
 interface Props {
-    documentList: taskDocumentAssignedDepartmentBaseModel[];
+    documentList: taskDocumentForAssignedDeptModel[];
     notificationList: notifiedUserBaseModel[];
     userDetails: EmployeeUserModel;
     accessToken:string;
@@ -34,7 +34,7 @@ function DocumentAssignedCompare({
         setIsModalOpen(false);
     };
 
-console.log(documentList+"assignedcompare");
+//console.log(documentList);
 
 const differenceData = useMemo(() => {
 
@@ -91,6 +91,7 @@ const newNotifications = useMemo<notifiedUserBaseModel[]>(() => {
 
 }, [differenceData, userDetails?.employeeId]);
 
+console.log(newNotifications);
 
 
  useEffect(() => {
@@ -109,7 +110,7 @@ const newNotifications = useMemo<notifiedUserBaseModel[]>(() => {
             if (response?.isSuccess === true) {
 
                 //console.log("Notifications saved");
-                getTestNotifications(accessToken, userDetails.departmentId, differenceData);
+                //getTestNotifications(accessToken, userDetails.departmentId, differenceData);
                 setIsModalOpen(true);
                 
                 // Show popup
@@ -175,4 +176,3 @@ const newNotifications = useMemo<notifiedUserBaseModel[]>(() => {
 }
 
 export default DocumentAssignedCompare;
-
