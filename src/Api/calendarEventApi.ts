@@ -23,7 +23,7 @@ const calendarEventApi = createApi({
       updateCalendarEvent: builder.mutation({
         query: (calendarData) => ({
           url: "calendar/update",
-          method: "POST",
+          method: "PUT",
           headers: {
             "content-type": "application/json",
           },
@@ -53,6 +53,16 @@ const calendarEventApi = createApi({
               }),
             providesTags:["calendarEvent"]
       }),
+      deleteCalendarEvent: builder.mutation({
+        query: (calendarId) => ({
+          url: `Calendar/delete/${calendarId}`,
+          method: "DELETE",
+          headers: {
+            "content-type": "application/json",
+          },
+        }),
+        invalidatesTags:['calendarEvent'],
+      }), 
      
  
   }),
@@ -63,7 +73,8 @@ export const {
   useGetDetailsDropdownListQuery,
   useGetCalendarEventListQuery,
   useGetCalendarEventFilterByEmpIdDeptIdListQuery,
-  useUpdateCalendarEventMutation
+  useUpdateCalendarEventMutation,
+  useDeleteCalendarEventMutation
   
   
   } = calendarEventApi;

@@ -10,6 +10,7 @@ import ShowDetailsModal from "../Task/HomeMonitoringPage/ShowDetailsModal";
 import EditEvent from "./Actions/EditEvent";
 import calendarDeptEmpModel from "../../../Interfaces/CalendarModel/calendarDeptEmpModel";
 import calendarEventModelWithDeptANdEmp from "../../../Interfaces/CalendarModel/calendarEventModelWithDeptANdEmp";
+import CalendarDeleteModal from "./Actions/CalendarDeleteModal";
 
 interface props{
   events: calendarEventModel[];
@@ -23,7 +24,7 @@ function CalendarTable({events, weekDays, year, month,employeeId}:props) {
 
 
 
-console.log("Events is Array:", events);
+//console.log("Events is Array:", events);
 const getCalendarDays = (year: number, month: number) => {
   
   const firstDay = new Date(year, month, 1);
@@ -64,10 +65,14 @@ const calendarDays = useMemo(
 
 const [isModalOpen, setIsModalOpen] = useState(false);
 const [isModalOpenEdit, setIsModalOpenEdit] = useState(false);
+const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+const[getCalendarId, setGetCalendarId] = useState(0);
+ 
 const [getEmployeeId, setGetEmployeeId] = useState(Number);
 const closeModal = () => {
       setIsModalOpen(false);
       setIsModalOpenEdit(false);
+      setIsDeleteModalOpen(false);
 };
 
 const handleAddEvent = async() =>{
@@ -76,6 +81,10 @@ const handleAddEvent = async() =>{
       setGetEmployeeId(employeeId)
       //console.log("evetns"+getEventSegments(calendarDays));
 }
+const handleDelete = (calendarId:number) => {
+  setIsDeleteModalOpen(true);
+  setGetCalendarId(calendarId);
+};
 
 const eventsOverlap = (
   first: calendarEventModel,
@@ -224,7 +233,7 @@ const getEventSegments = (
 
 const [calendarDeptData, setCalendarDeptData] = useState<calendarEventModelWithDeptANdEmp>();
 const ShowDetails = ((eventData:calendarEventModel) =>{
-  console.log(eventData);
+  //console.log(eventData);
   const convertedData: calendarEventModelWithDeptANdEmp = {
         id: eventData.id,
         title: eventData.title,
@@ -241,6 +250,7 @@ const ShowDetails = ((eventData:calendarEventModel) =>{
     };
     setCalendarDeptData(convertedData);
     setIsModalOpenEdit(true);
+    //setIsDeleteModalOpen(true);
 });
 
   return (
@@ -255,6 +265,17 @@ const ShowDetails = ((eventData:calendarEventModel) =>{
         </>
 
       }
+           {
+          isDeleteModalOpen && <>
+          <CalendarDeleteModal
+          isOpen={isDeleteModalOpen}
+          closeModal={closeModal} 
+          //onSuccess={handleStatusSuccess}
+          calendarId={getCalendarId}
+          />
+          </>
+        }
+       
 
       {/* Week Header */}
       <div className="week-header">
@@ -323,16 +344,24 @@ const ShowDetails = ((eventData:calendarEventModel) =>{
                       segment.lane * 24,
                   }}
                 >
+                   <a style={{cursor:'pointer'}} 
+                         onClick={() => handleDelete(event.id)}>
+                            <i className="bi bi-trash text-danger"></i>
+                    </a> 
                   <span className="event-title">
                     <a type="button"
                             className="btn btn-sm me-2 fontColor"
-                            onClick={() => ShowDetails(event)}>
+                           
+                      onClick={() => ShowDetails(event)}>
                       {event.title}
                     </a>
-                  </span>s
+                  </span>
 
                   {event.timeStart && (
-                    <span className="event-time">
+                    <span className="event-time"
+                      data-toggle="popover" data-placement="top"
+                              data-content="Vivamus sagittis lacus vel augue laoreet rutrum faucibus."
+                      >
                       {event.timeStart}
                     </span>
                   )}

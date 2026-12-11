@@ -11,6 +11,8 @@ import { calendarEventModel } from '../../../../Interfaces/calendarEventModel';
 import formatDate from '../../../../Helpers/formatDate';
 import calendarEventModelWithDeptANdEmp from '../../../../Interfaces/CalendarModel/calendarEventModelWithDeptANdEmp';
 import { useNavigate } from 'react-router-dom';
+import CalendarDeleteModal from './CalendarDeleteModal';
+
 interface Props {
     isOpen: boolean; 
     closeModal: () => void; 
@@ -22,6 +24,7 @@ function EditEvent({ isOpen, closeModal,calendarDeptData}: Props) {
   const navigate = useNavigate();
   const [calendarDeptEmpData, setCalendarDeptEmpData] = useState<calendarDeptEmpModel>();
  const [updateData] = useUpdateCalendarEventMutation();
+ const [isModalOpen, setIsModalOpen] = useState(true);
   useEffect(() =>{
             setLoading(true);
             if(data && !isLoading){
@@ -54,7 +57,8 @@ function EditEvent({ isOpen, closeModal,calendarDeptData}: Props) {
         const [isStatusModalOpen, setIsStatusModalOpen] =useState(false);
         //const [calendarDeptData, setCalendarDeptData] = useState<calendarDeptEmpModel>();
         const handleStatusSuccess = () => {
-            closeModal();                   // Close parent modal
+          setIsModalOpen(false);
+          closeModal();                   // Close parent modal
         };
       
         const [input, setInput] = useState({
@@ -67,6 +71,7 @@ function EditEvent({ isOpen, closeModal,calendarDeptData}: Props) {
                    timeEnd:calendarDeptData?.timeEnd,
                    departmentIds:calendarDeptData?.departmentIds ,
                    employeedIds:calendarDeptData?.employeeIds,
+                   createdByEmployeeId:calendarDeptData?.createdByEmployeeId
         });
 
 
@@ -85,7 +90,7 @@ function EditEvent({ isOpen, closeModal,calendarDeptData}: Props) {
              // if(input.invoiceNUmber == "") return;
               setLoading(true);
               try {
-                
+                //console.log(input);
                const response =  await updateData(input).unwrap(); 
              
                if(response?.isSuccess == true){
@@ -97,7 +102,7 @@ function EditEvent({ isOpen, closeModal,calendarDeptData}: Props) {
                               autoClose: 5000, 
                             });
               
-                         
+                         closeModal();
                           navigate("/calendar");
                       }        
                       
@@ -123,10 +128,10 @@ function EditEvent({ isOpen, closeModal,calendarDeptData}: Props) {
               }
           }
 
-
   return (
    <div className={`modal fade ${isOpen ? 'show' : ''}`} id="exampleModalAddEmp" tabIndex={-1} role="dialog" aria-labelledby="exampleModalLabel" aria-hidden={!isOpen}>
         <div className="modal-dialog" role="document">
+      
           <div className="modal-content">
             <div className="modal-header">
               <h5 className="modal-title" id="exampleModalLabel">Edit Event</h5>
@@ -363,17 +368,28 @@ function EditEvent({ isOpen, closeModal,calendarDeptData}: Props) {
                                         </div>
                                  
                               
-                                   <div className="modal-footer">
-                                   {
-                                   <button type="submit" className="btn btn-primary" disabled={loading}>Submit</button>
-                                    
-                                }
-                              </div>
+                                  <div className="modal-footer d-flex justify-content-between">
+                                    {/* Delete button - Left side */}
+                                  
+
+                                    {/* Save button - Right side */}
+                                    <button
+                                        type="submit"
+                                        className="btn btn-primary"
+                                        disabled={loading}
+                                    >
+                                        Save
+                                    </button>
+                                </div>
                                 </form>
+                             
+                                 
+
                </div>
            
           </div>
         </div>
+       
       </div>
   )
 }
