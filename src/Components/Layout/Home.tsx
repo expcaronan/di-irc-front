@@ -5,6 +5,7 @@ import EmployeeUserModel from '../../Interfaces/EmployeeUserModel';
 import signalRService from '../../Helpers/SignalR/SignalRService';
 import MainLoader from '../Common/MainLoader';
 import apiResponse from '../../Interfaces/apiResponse';
+import approvalCountModel from '../../Interfaces/BaseModel/approvalCountModel';
 interface props{
   roleId?:number
   departmentId?:number
@@ -13,10 +14,9 @@ interface props{
 
 function Home({roleId,departmentId,empId}:props) {
   
-const [noBioCount, setNoBioCount] = useState<number>(0);
-const [approvalCount, setApprovalCount] = useState<number>(0);
-const [leaveApprovalCount, setLeaveApprovalCount] = useState<number>(0);
-const [iParam, setIParam] = useState("");
+//const [noBioCount, setNoBioCount] = useState<number>(0);
+const [approvalCount, setApprovalCount] = useState<approvalCountModel | null>(null);
+//const [leaveApprovalCount, setLeaveApprovalCount] = useState<number>(0);
 const { data, isLoading, refetch} = useGetApprovalCountQuery(
   { deptId:departmentId ?? 0,
     empId:empId ?? 0
@@ -30,8 +30,8 @@ useEffect(() => {
     console.log(message);
     if(message?.priority == "Normal"){
       refetch();
-    }else
-    if (message?.message == "TaskDocumentStatusIsApprovedCount" && message?.departmentId == departmentId) {
+    }
+    if (message?.message == "TaskDocumentStatusIsApprovedCount") {
       refetch();
          //console.log(message);
         //setApprovalCount(p => p + Number(message?.taskCount))
@@ -50,19 +50,16 @@ useEffect(() => {
 useEffect(() => {
     if (!isLoading && data) {
       //console.log(data.result);
-        setApprovalCount(data?.result?.approvalCount);
-        setNoBioCount(data?.result?.noBioCount);
-        setLeaveApprovalCount(data?.result?.leaveApprovalCount)
+        setApprovalCount(data?.result as approvalCountModel);
+      
     }
 }, [data, isLoading]);
 
 return (
 <div className='container '>   
 {
-  !isLoading ?  <Sidebar roleId={roleId ?? 0} 
-                        approvalCount={Number(approvalCount)} 
-                        noBioCount={Number(noBioCount)}
-                        leaveApprovalCount={Number(leaveApprovalCount)}
+  !isLoading && approvalCount ?  <Sidebar roleId={roleId ?? 0} 
+                        countApp={approvalCount} 
                         /> : <MainLoader/>
 } 
 </div>

@@ -75,11 +75,11 @@ function CreateTaskTable({userDetails,taskDocumentList,employeeId, empToken,dept
         
         setIsNotClick(false);
     })
-    const handleShowModalConsolidate = (data:TaskDocumentConsolidatorDto, documentRefNumber:string) => {
-        setIsModalOpenConsolidate(true);
-        setTaskDocumentConsolidatorData(data);
-        setGetDocumentRefNumber(documentRefNumber)
-    }
+    // const handleShowModalConsolidate = (data:TaskDocumentConsolidatorDto, documentRefNumber:string) => {
+    //     setIsModalOpenConsolidate(true);
+    //     setTaskDocumentConsolidatorData(data);
+    //     setGetDocumentRefNumber(documentRefNumber)
+    // }
       const handleEdit = ((data:taskDocumentBaseModel)=>{
          setIsModalOpenEdit(true);
          
@@ -380,43 +380,7 @@ try {
                         </button>
                     </div>
                 </div>
-                {/* <div className="d-flex gap-5 mb-3">
-                    <div className="col-auto">
-                        <button
-                            onClick={() => subscribeToPush()}
-                            disabled={isNotClick}
-                            className="btn btn-outline-primary"
-                            style={{ width: "200px" }}
-                        >
-                            Create Push
-                        </button>
-                    </div>
-                </div>
-                <div className="d-flex gap-5 mb-3">
-                    <div className="col-auto">
-                        <button
-                            onClick={() => savePushSubscription(empToken)}
-                            disabled={isNotClick}
-                            className="btn btn-outline-primary"
-                            style={{ width: "200px" }}
-                        >
-                            Create Notifications
-                        </button>
-                    </div>
-                </div> */}
-                 {/* <div className="d-flex gap-5 mb-3">
-                    <div className="col-auto">
-                        <button
-                            onClick={() => testPushNotification(empToken)}
-                            disabled={isNotClick}
-                            className="btn btn-outline-primary"
-                            style={{ width: "200px" }}
-                        >
-                            Push Notifications
-                        </button>
-                    </div>
-                </div> */}
-        
+            
           <div className="task-page">
               <table id="example" className="table table-striped table-hover">
           <thead className="thead-light text-nowrap">

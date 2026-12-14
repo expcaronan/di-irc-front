@@ -222,7 +222,6 @@ function ForConsoliDationTable({userDetails, empToken,taskDocumentData}:props) {
                                                             const activeStatuses = x.taskDocumentStatus?.filter(
                                                                 y => y.isActive === true
                                                             ) ?? [];
-
                                                             return activeStatuses.length > 0 &&
                                                                 activeStatuses.every(y => y.taskStatusId === 5);
                                                             })

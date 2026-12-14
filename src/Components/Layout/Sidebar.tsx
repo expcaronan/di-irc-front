@@ -4,15 +4,15 @@ import { Link } from "react-router-dom";
 import './SideBar.css';
 import baseUrlString from '../../Api/baseUrlString';
 import DownloadModal from './DownloadModal';
+import approvalCountModel from '../../Interfaces/BaseModel/approvalCountModel';
 
 interface props{
   roleId:number
-  approvalCount:number 
-  noBioCount:number
-  leaveApprovalCount:number
+  countApp:approvalCountModel
+
 }
 
-function Sidebar({roleId,approvalCount,noBioCount,leaveApprovalCount}:props) {
+function Sidebar({roleId,countApp}:props) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const closeModal = () => {
   setIsModalOpen(false);
@@ -173,7 +173,7 @@ const [attendanceOpen, setAttendanceOpen] = useState(false);
                   </span>
                   <span className="sidebar-text">For NoBio Approvals</span>
                    <span className="badge rounded-pill bg-danger ms-2">
-                  {noBioCount}
+                  {countApp.noBioCount}
                 </span>
                 </a>
           </li>
@@ -208,7 +208,7 @@ const [attendanceOpen, setAttendanceOpen] = useState(false);
 
              
                 <span className="badge rounded-pill bg-danger">
-                  {approvalCount}
+                  {countApp.approvalCount > 0 ? countApp.approvalCount : countApp.consolidationCount}
                 </span>
              
             </a>
@@ -236,7 +236,7 @@ const [attendanceOpen, setAttendanceOpen] = useState(false);
 
              
                 <span className="badge rounded-pill bg-danger">
-                  {0}
+                  {countApp.consolidationAssignedCount}
                 </span>
              
             </a>
@@ -263,7 +263,7 @@ const [attendanceOpen, setAttendanceOpen] = useState(false);
                   </span>
                   <span className="sidebar-text">Leave For Approval</span>
                   <span className="badge rounded-pill bg-danger">
-                  {leaveApprovalCount}
+                  {countApp.leaveApprovalCount}
                 </span>
                 </a>
               </li>

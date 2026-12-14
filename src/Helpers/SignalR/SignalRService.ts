@@ -115,7 +115,6 @@ class SignalRService {
   };
 
    private handleReceivedMessageCount = (message: string) => {
-    //console.log(`Received message: ${message}`);
     if (this.receiveCountMessageCallback) {
       this.receiveCountMessageCallback(message);
     }

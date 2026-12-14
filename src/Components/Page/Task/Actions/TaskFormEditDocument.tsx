@@ -17,7 +17,6 @@ import { employeeUserBaseModel } from '../../../../Interfaces/BaseModel/employee
         employeeId:number,
         dropdownListData:taskDocumentDropdown,
         taskDocumentData: taskDocumentBaseModel,
-       
 }
 function TaskFormEditDocument({employeeId,dropdownListData,taskDocumentData}:props) {
     //console.log(employeeId);

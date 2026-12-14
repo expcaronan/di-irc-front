@@ -11,6 +11,8 @@ import EditEvent from "./Actions/EditEvent";
 import calendarDeptEmpModel from "../../../Interfaces/CalendarModel/calendarDeptEmpModel";
 import calendarEventModelWithDeptANdEmp from "../../../Interfaces/CalendarModel/calendarEventModelWithDeptANdEmp";
 import CalendarDeleteModal from "./Actions/CalendarDeleteModal";
+import PopoverCell from "./LongTextPopover";
+import LongTextPopover from "../../../Pages/LongTextPopover";
 
 interface props{
   events: calendarEventModel[];
@@ -358,12 +360,9 @@ const ShowDetails = ((eventData:calendarEventModel) =>{
                   </span>
 
                   {event.timeStart && (
-                    <span className="event-time"
-                      data-toggle="popover" data-placement="top"
-                              data-content="Vivamus sagittis lacus vel augue laoreet rutrum faucibus."
-                      >
-                      {event.timeStart}
-                    </span>
+                    <LongTextPopover
+                          text={event.timeStart }
+                          />
                   )}
                 </div>
               );

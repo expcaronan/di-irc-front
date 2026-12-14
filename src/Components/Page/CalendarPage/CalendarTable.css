@@ -509,3 +509,68 @@
   z-index: 2;
 }
 
+
+.popover-cell-container {
+  position: relative;
+  padding: 8px;
+}
+
+/* Cuts off long text with '...' */
+.truncated-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  color: #0d6efd; /* Optional: makes it look clickable */
+}
+
+.truncated-text:hover {
+  text-decoration: underline;
+}
+
+/* The floating popover box */
+.popover-box {
+  position: absolute;
+  top: 100%; /* Appears right below the cell */
+  left: 0;
+  z-index: 1000;
+  width: 300px;
+  background-color: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  margin-top: 5px;
+  white-space: normal; /* Allows text to wrap inside the popover */
+}
+
+.popover-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #dee2e6;
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #6c757d;
+}
+
+.popover-body {
+  padding: 12px;
+  font-size: 0.9rem;
+  color: #212529;
+  max-height: 200px;
+  overflow-y: auto; /* Adds scrollbar if text is extremely long */
+}
+
+
